@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f3eb">
+  <meta name="robots" content="noindex">
+  <title>Post to TikTok · Timeless Travel Diaries</title>
+  <link rel="stylesheet" href="tiktok.css">
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="../">Timeless Travel Diaries</a>
+      <nav aria-label="Main navigation">
+        <a href="../">Home</a>
+        <a href="./">Post to TikTok</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="intro">
+      <span class="eyebrow">Publishing studio</span>
+      <h1>Post to TikTok</h1>
+      <p>Connect the Timeless Travel Diaries TikTok account, choose a travel video, and publish it straight to TikTok.</p>
+    </section>
+
+    <!-- Shown when the local helper is not running -->
+    <section class="card" id="helper-card" hidden>
+      <h2>Start the publishing helper</h2>
+      <p class="muted">This page sends videos to TikTok through a small helper that runs on this computer, so the app's secret key never leaves it.</p>
+      <p class="muted">Run <code>python tools/tiktok-helper/tiktok_helper.py</code>, then try again.</p>
+      <button class="button" type="button" id="retry-helper">Try again</button>
+      <p class="error" id="helper-error" role="alert"></p>
+    </section>
+
+    <!-- Step 1: connect -->
+    <section class="card" id="connect-card" hidden>
+      <h2>1. Connect your TikTok account</h2>
+      <p class="muted">You'll be taken to TikTok to sign in and allow Timeless Travel Diaries to read your basic profile and post videos you choose here.</p>
+      <button class="button tiktok" type="button" id="connect-button">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5 2.6 2.6 0 0 1-2.6-2.6 2.6 2.6 0 0 1 3.4-2.47V9.7a5.7 5.7 0 0 0-.8-.06 5.69 5.69 0 0 0-5.69 5.69A5.69 5.69 0 0 0 9.86 21a5.69 5.69 0 0 0 5.69-5.69V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3a4.3 4.3 0 0 1-3.25-1.48Z"/></svg>
+        Continue with TikTok
+      </button>
+      <p class="error" id="connect-error" role="alert"></p>
+    </section>
+
+    <!-- Step 2: connected account -->
+    <section class="card" id="account-card" hidden>
+      <h2>Posting to</h2>
+      <div class="account">
+        <img id="creator-avatar" alt="">
+        <div class="who">
+          <div class="name" id="creator-nickname"></div>
+          <div class="handle" id="creator-username"></div>
+        </div>
+        <button class="button small" type="button" id="disconnect-button">Disconnect</button>
+      </div>
+      <p class="error" id="creator-error" role="alert"></p>
+    </section>
+
+    <!-- Step 3: compose -->
+    <section class="card" id="compose-card" hidden>
+      <h2>2. Choose a video and post</h2>
+      <form id="post-form" novalidate>
+        <div class="field">
+          <label for="video-input">Video</label>
+          <div class="preview">
+            <video id="video-preview" controls playsinline hidden></video>
+            <div>
+              <input type="file" id="video-input" accept="video/mp4,video/quicktime,video/webm">
+              <p class="hint" id="video-hint">MP4 or MOV recommended.</p>
+              <p class="error" id="video-error" role="alert"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="title-input">Title</label>
+          <textarea id="title-input" maxlength="2200" placeholder="Describe your video">#TimelessTravelDiaries</textarea>
+          <p class="hint">You can edit or remove any of this text, including hashtags.</p>
+        </div>
+
+        <div class="field">
+          <label for="privacy-select">Who can view this video</label>
+          <select id="privacy-select" required>
+            <option value="" disabled selected>Select who can view this video</option>
+          </select>
+          <p class="hint" id="privacy-hint"></p>
+        </div>
+
+        <div class="field">
+          <span class="label">Allow users to</span>
+          <div class="checks">
+            <label class="check" id="comment-wrap"><input type="checkbox" id="allow-comment"> Comment</label>
+            <label class="check" id="duet-wrap"><input type="checkbox" id="allow-duet"> Duet</label>
+            <label class="check" id="stitch-wrap"><input type="checkbox" id="allow-stitch"> Stitch</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="switch-row">
+            <label class="label" for="disclose-toggle">Disclose video content</label>
+            <input type="checkbox" id="disclose-toggle" role="switch">
+          </div>
+          <p class="hint">Turn on to disclose that this video promotes goods or services in exchange for something of value.</p>
+          <div class="commercial" id="commercial-box" hidden>
+            <label class="check"><input type="checkbox" id="your-brand"> Your brand</label>
+            <p class="hint">You are promoting yourself or your own business.</p>
+            <label class="check" id="branded-wrap"><input type="checkbox" id="branded-content"> Branded content</label>
+            <p class="hint" id="branded-hint">You are promoting another brand or a third party.</p>
+            <p class="muted" id="commercial-label" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <p class="consent" id="consent-text"></p>
+
+        <button class="button primary" type="submit" id="post-button" disabled>Post to TikTok</button>
+        <p class="error" id="post-error" role="alert"></p>
+      </form>
+    </section>
+
+    <!-- Step 4: status -->
+    <section class="card" id="status-card" hidden aria-live="polite">
+      <h2>Posting status</h2>
+      <ol class="steps" id="status-steps">
+        <li data-step="init">Preparing the post</li>
+        <li data-step="upload">Sending the video to TikTok</li>
+        <li data-step="process">TikTok is processing the video</li>
+        <li data-step="done">Posted</li>
+      </ol>
+      <progress id="upload-progress" max="100" value="0"></progress>
+      <p class="muted" id="status-message">It can take a few minutes for TikTok to process your video, and it may not show on your profile straight away.</p>
+      <button class="button small" type="button" id="post-another" hidden>Post another video</button>
+    </section>
+  </main>
+
+  <footer><div class="wrap">&copy; 2026 Timeless Travel Diaries</div></footer>
+  <script src="tiktok.js"></script>
+</body>
+</html>
