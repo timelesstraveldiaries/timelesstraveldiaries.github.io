@@ -14,7 +14,6 @@ nav a:hover, nav a:focus-visible { color: var(--green); text-decoration: underli
 h1 { margin: .6rem 0 1.5rem; font-size: clamp(2.4rem, 6vw, 3.6rem); font-weight: 400; letter-spacing: -.05em; line-height: 1.05; }
 h2 { margin: 2rem 0 .5rem; font-size: 1.4rem; font-weight: 400; letter-spacing: -.02em; }
 p, li { color: #3c4b43; font-size: 1.05rem; }
-.todo { background: #fbe7a1; padding: 0 .25rem; }
 footer { padding: 1.5rem 0 2.5rem; color: var(--muted); font: .8rem Arial, sans-serif; }
 footer a { color: var(--muted); }
 @media (max-width: 640px) { .wrap { width: min(100% - 2rem, 760px); } nav { gap: .9rem; } }
