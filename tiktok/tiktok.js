@@ -178,7 +178,9 @@
     helper("/creator-info", { method: "POST" })
       .then(function (res) {
         creator = res.data || {};
-        $("creator-avatar").src = creator.creator_avatar_url || "";
+        var avatar = $("creator-avatar");
+        if (creator.creator_avatar_url) { avatar.src = creator.creator_avatar_url; avatar.hidden = false; }
+        else { avatar.removeAttribute("src"); avatar.hidden = true; }
         $("creator-avatar").alt = creator.creator_nickname ? creator.creator_nickname + "'s profile photo" : "";
         $("creator-nickname").textContent = creator.creator_nickname || "TikTok account";
         $("creator-username").textContent = creator.creator_username ? "@" + creator.creator_username : "";

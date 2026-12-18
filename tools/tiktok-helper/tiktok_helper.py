@@ -131,8 +131,9 @@ def tiktok_request(method: str, path_or_url: str, *, form=None, body=None, token
         raw = err.read()
         status = err.code
     except (urllib.error.URLError, OSError) as err:
+        sys.stderr.write(f"[helper] network error talking to TikTok: {err}\n")
         return 502, {"error": {"code": "network_error",
-                               "message": f"Couldn't reach TikTok: {err}"}}
+                               "message": "Couldn't reach TikTok. Check the internet connection and try again."}}
     try:
         payload = json.loads(raw) if raw else {}
     except json.JSONDecodeError:
@@ -182,6 +183,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
         self.end_headers()
         self.wfile.write(data)
 
@@ -192,19 +194,32 @@ class Handler(BaseHTTPRequestHandler):
         raw = self.rfile.read(length) if length else b"{}"
         return json.loads(raw or b"{}")
 
+    def _host_ok(self) -> bool:
+        host = (self.headers.get("Host") or "").lower()
+        return host in {f"127.0.0.1:{PORT}", f"localhost:{PORT}"}
+
     def _guard(self) -> bool:
-        """Only the allowed website may use the helper."""
+        """Only the allowed website, talking to this computer, may use the helper."""
+        if not self._host_ok():
+            self._json(403, {"error": "bad_host"})
+            return False
         if not self._origin_allowed():
             self._json(403, {"error": "origin_not_allowed",
                              "message": "This page's address is not in TTD_ALLOWED_ORIGINS."})
             return False
         return True
 
-    def log_message(self, fmt, *args):  # keep the console readable, no tokens are logged
+    def log_request(self, code="-", size="-"):
+        # Method, path without its query string, and status only. Tokens and sign-in codes
+        # never travel in URLs here, and request bodies are never logged.
+        path = urllib.parse.urlparse(self.path).path
+        sys.stderr.write(f"[helper] {self.command} {path} {getattr(code, 'value', code)}\n")
+
+    def log_message(self, fmt, *args):
         sys.stderr.write("[helper] " + (fmt % args) + "\n")
 
     def do_OPTIONS(self):
-        self.send_response(204 if self._origin_allowed() else 403)
+        self.send_response(204 if (self._origin_allowed() and self._host_ok()) else 403)
         self._cors()
         self.send_header("Content-Length", "0")
         self.end_headers()
@@ -356,8 +371,9 @@ class Handler(BaseHTTPRequestHandler):
                                                           "message": err.read()[:300].decode("utf-8", "replace")}})
                 except (urllib.error.URLError, OSError) as err:
                     if attempt == 2:
+                        sys.stderr.write(f"[helper] network error uploading to TikTok: {err}\n")
                         return self._json(502, {"error": {"code": "network_error",
-                                                          "message": f"Couldn't reach TikTok: {err}"}})
+                                                          "message": "Couldn't reach TikTok. Check the internet connection and try again."}})
             sent += length
             if code not in (200, 201, 206):
                 return self._json(502, {"error": {"code": f"upload_http_{code}"}})
